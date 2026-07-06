@@ -19,38 +19,52 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       mutedRef.current = nextMuted
       const music = musicRef.current
       if (music) {
-        if (nextMuted) {
-          music.pause()
-        } else {
-          music.play().catch(() => {})
-        }
+        music.muted = nextMuted
+        if (!nextMuted) music.play().catch(() => {})
       }
       return nextMuted
     })
   }, [])
 
-  // Try to autoplay as soon as the app loads. Browsers commonly block
-  // unmuted autoplay without a user gesture, so also start on first
-  // click/keypress as a fallback.
+  // Start music the instant the app mounts. Browsers universally allow
+  // *muted* autoplay, so we start muted and immediately try to unmute —
+  // that succeeds in most desktop browsers. Where the unmute itself is
+  // blocked (e.g. a fresh mobile visit), the audio keeps playing muted
+  // and unmutes on the very first tap/keypress/scroll — so sound starts
+  // as early as physically possible without ever needing a click to
+  // begin playback itself. It stops automatically when the tab/app closes.
   useEffect(() => {
-    const startMusic = () => {
+    const audio = musicRef.current
+    if (!audio) return
+
+    audio.muted = true
+    const tryUnmute = () => {
+      if (!mutedRef.current) audio.muted = false
+    }
+
+    audio.play()
+      .then(tryUnmute)
+      .catch(() => {
+        // Even muted autoplay was blocked (rare) — first interaction starts it.
+      })
+
+    const onFirstInteraction = () => {
       if (!mutedRef.current) {
-        musicRef.current?.play().catch(() => {})
+        audio.muted = false
+        audio.play().catch(() => {})
       }
     }
-    startMusic()
-    document.addEventListener('pointerdown', startMusic, { once: true })
-    document.addEventListener('keydown', startMusic, { once: true })
+    const events: (keyof DocumentEventMap)[] = ['pointerdown', 'keydown', 'touchstart', 'scroll']
+    events.forEach((evt) => document.addEventListener(evt, onFirstInteraction, { once: true, passive: true }))
     return () => {
-      document.removeEventListener('pointerdown', startMusic)
-      document.removeEventListener('keydown', startMusic)
+      events.forEach((evt) => document.removeEventListener(evt, onFirstInteraction))
     }
   }, [])
 
   return (
     <AudioCtx.Provider value={{ isMuted, toggleMute }}>
       {children}
-      <audio ref={musicRef} src={tumTum} loop preload="auto" autoPlay />
+      <audio ref={musicRef} src={tumTum} loop preload="auto" autoPlay muted />
     </AudioCtx.Provider>
   )
 }

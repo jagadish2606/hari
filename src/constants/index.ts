@@ -28,9 +28,9 @@ export const EVENT = {
   time: '5:00 PM onwards',
   venue: {
     name: 'SPS Mahal',
-    city: 'Kolappakkam, Chennai',
-    fullAddress: 'SPS Mahal, Kolappakkam, Chennai, Tamil Nadu',
-    mapUrl: 'https://maps.google.com/?q=SPS+Mahal,Kolappakkam,Chennai',
+    city: 'Kelambakkam, Chennai',
+    fullAddress: 'SPS Mahal, Marriage Hall & Kalyana Mandapam in OMR Road, Kelambakkam, Chennai, Tamil Nadu',
+    mapUrl: 'https://share.google/qIfqnGdkAZ5bx8Vwv',
   },
   hosts: 'Adhi Construction & Sree Enterprises families',
 } as const

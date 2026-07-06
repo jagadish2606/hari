@@ -3,6 +3,7 @@ import { FiCalendar, FiClock, FiMapPin } from 'react-icons/fi'
 import coupleTemple from '@/assets/photos/couple-temple.jpeg'
 import { EVENT } from '@/constants'
 import SectionHeading from './ui/SectionHeading'
+import AddToCalendar from './ui/AddToCalendar'
 
 const CARDS = [
   { icon: FiCalendar, label: 'Date', value: EVENT.displayDate, sub: EVENT.day },
@@ -50,19 +51,24 @@ export default function Details() {
               </motion.div>
             ))}
 
-            <motion.a
-              href={EVENT.venue.mapUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-rose-300 text-rose-500 text-sm tracking-wide hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors w-fit"
+            <motion.div
+              className="flex flex-wrap gap-3"
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.5 }}
             >
-              <FiMapPin size={16} />
-              View on Map
-            </motion.a>
+              <a
+                href={EVENT.venue.mapUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-rose-300 text-rose-500 text-sm tracking-wide hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-colors w-fit"
+              >
+                <FiMapPin size={16} />
+                View on Map
+              </a>
+              <AddToCalendar />
+            </motion.div>
           </div>
         </div>
       </div>
